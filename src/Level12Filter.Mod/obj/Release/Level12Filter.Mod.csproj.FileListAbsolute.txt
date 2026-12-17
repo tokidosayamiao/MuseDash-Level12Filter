@@ -1,0 +1,11 @@
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.Mod.csproj.AssemblyReference.cache
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.Mod.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.Mod.AssemblyInfoInputs.cache
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.Mod.AssemblyInfo.cs
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.Mod.csproj.CoreCompileInputs.cache
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\dist\Level12Filter\Level12Filter.dll
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\dist\Level12Filter\Level12Filter.pdb
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.dll
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\refint\Level12Filter.dll
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\Level12Filter.pdb
+C:\Users\miaonei\OneDrive\文档\deepseek-harness\default-workspace\MuseDashLevel12Filter\src\Level12Filter.Mod\obj\Release\ref\Level12Filter.dll

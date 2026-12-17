@@ -1,0 +1,7 @@
+{
+  "name": "Level 12 Filter",
+  "version": "0.3.0",
+  "author": "miaonei",
+  "description": "Adds a Lv.12 filter to song select (configurable hotkey, default Insert, or the top-left Lv.12 button). Includes official and Euterpe charts whose native level is 12, whose Euterpe displayed rating is 12.x, or whose Euterpe predicted rating is 12.x.",
+  "assembly": "Level12Filter.dll"
+}
