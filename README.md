@@ -83,9 +83,10 @@ ToggleKey = F2
   - `UserData/Euterpe/roboko-table.json`
   - `UserData/Euterpe/cache/vanilla-table.json`
   - `UserData/Euterpe/vanilla-table.json`
+  -   - `UserData/BetterSort/md-source.json`（装了 BetterSort 时的兼容回退）
 - 自制谱：`Euterpe_Charts/Online/**/manifest.epk` 和 `Euterpe_Charts/Offline/**/manifest.epk` 里的 `rating` 与 `predicted_rating`。
 
-本机目前匹配 **52 首**（原版 15 / Euterpe 自制谱 37）。具体数量取决于你本地装了哪些谱，所以数字会和别人不一样。
+具体数量取决于你本地装了哪些谱，所以数字会和别人不一样。
 
 ## 本模组做了什么文件操作
 
