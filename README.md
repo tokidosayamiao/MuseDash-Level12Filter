@@ -78,7 +78,7 @@ ToggleKey = F2
 
 数据全部来自本地已存在的 Euterpe 数据，**只读、不写回**：
 
-- 官方定数：按“最后修改时间最新”的规则，从下面四份存在的表里选一份读取：
+- 官方定数：按“最后修改时间最新”的规则，从下面五份存在的表里选一份读取：
   - `UserData/Euterpe/cache/roboko-table.json`
   - `UserData/Euterpe/roboko-table.json`
   - `UserData/Euterpe/cache/vanilla-table.json`
@@ -89,7 +89,7 @@ ToggleKey = F2
 
 ## 本模组做了什么文件操作
 
-这一节是给审核员看的。本模组不联网、不下载、不执行外部程序，也不读写游戏存档。
+本模组不联网、不下载、不执行外部程序，也不读写游戏存档。
 
 ### 读取
 
