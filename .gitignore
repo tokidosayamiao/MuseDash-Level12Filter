@@ -1,0 +1,17 @@
+# 编译产物与中间文件
+bin/
+obj/
+*.pdb
+*.user
+
+# 编辑器
+.vs/
+.vscode/
+.idea/
+
+# 打包产物
+*.zip
+
+# 系统垃圾
+Thumbs.db
+.DS_Store
