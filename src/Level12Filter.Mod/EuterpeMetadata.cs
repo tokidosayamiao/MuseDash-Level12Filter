@@ -19,6 +19,7 @@ internal sealed class ChartMetadata
     public string NameRomanized { get; init; } = string.Empty;
     public string Author { get; init; } = string.Empty;
     public string Source { get; init; } = string.Empty;
+    public float? HiddenRatingOverride { get; init; }
     public List<ChartRating> Maps { get; init; } = new();
 }
 
@@ -42,6 +43,7 @@ internal sealed class EuterpeMetadata
     public IReadOnlyDictionary<int, List<ChartMetadata>> ByCid => _byCid;
     public string RatingTablePath { get; private set; } = string.Empty;
     public int CustomChartCount { get; private set; }
+    public int CustomFailedCount { get; private set; }
 
     public static EuterpeMetadata Load(string gameRoot, string userDataDirectory, Action<string>? log = null)
     {
@@ -49,6 +51,69 @@ internal sealed class EuterpeMetadata
         metadata.LoadCustomCharts(Path.Combine(gameRoot, "Euterpe_Charts"), log);
         metadata.LoadOfficialRatings(userDataDirectory, log);
         return metadata;
+    }
+
+    /// <summary>
+    /// Cheap change detector for Euterpe's on-disk data: manifest paths, sizes and
+    /// write times plus the possible official rating tables. The game can download
+    /// charts while it is running, so the filter must notice new files without a restart.
+    /// </summary>
+    public static string ComputeContentSignature(string gameRoot, string userDataDirectory)
+    {
+        var builder = new StringBuilder(8192);
+        foreach (var kind in new[] { "Online", "Offline" })
+        {
+            var kindRoot = Path.Combine(gameRoot, "Euterpe_Charts", kind);
+            if (!Directory.Exists(kindRoot))
+            {
+                builder.Append("missing:").Append(kind).Append('\n');
+                continue;
+            }
+
+            List<string> manifests;
+            try
+            {
+                manifests = Directory.EnumerateFiles(kindRoot, "manifest.epk", SearchOption.AllDirectories).ToList();
+            }
+            catch (Exception ex)
+            {
+                builder.Append("error:").Append(kind).Append(':').Append(ex.Message).Append('\n');
+                continue;
+            }
+
+            manifests.Sort(StringComparer.Ordinal);
+            foreach (var path in manifests)
+            {
+                try
+                {
+                    var info = new FileInfo(path);
+                    if (!info.Exists) continue;
+                    builder.Append(path).Append('|').Append(info.Length).Append('|')
+                        .Append(info.LastWriteTimeUtc.Ticks).Append('\n');
+                }
+                catch
+                {
+                    // A file can disappear while Euterpe rewrites the library; next scan sees the result.
+                }
+            }
+        }
+
+        foreach (var candidate in GetOfficialRatingCandidates(userDataDirectory))
+        {
+            try
+            {
+                var info = new FileInfo(candidate);
+                if (!info.Exists) continue;
+                builder.Append(candidate).Append('|').Append(info.Length).Append('|')
+                    .Append(info.LastWriteTimeUtc.Ticks).Append('\n');
+            }
+            catch
+            {
+                // Ignore an unreadable candidate; the loader will do the same.
+            }
+        }
+
+        return builder.ToString();
     }
 
     public ChartMetadata? FindCustomChart(string? uid, string? displayName)
@@ -93,6 +158,20 @@ internal sealed class EuterpeMetadata
         return value >= 12f - 0.0001f && value < 13f - 0.0001f;
     }
 
+    /// <summary>
+    /// Euterpe's UI shows ratings with one decimal place. Its native fixed-precision
+    /// formatting rounds ties to even, so 11.96 and 11.99 display as 12.0 while
+    /// 12.96 displays as 13.0. Round predicted ratings the same way before deciding
+    /// whether their displayed value is in the Lv.12 bucket.
+    /// </summary>
+    public static bool IsPredictedLevel12(float value)
+    {
+        var displayed = value.ToString("0.0", CultureInfo.InvariantCulture);
+        return float.TryParse(displayed, NumberStyles.Float, CultureInfo.InvariantCulture, out var rounded)
+            ? IsLevel12(rounded)
+            : IsLevel12(value);
+    }
+
     public static bool TryNumber(object? value, out float number)
     {
         number = 0f;
@@ -122,10 +201,11 @@ internal sealed class EuterpeMetadata
 
     private static bool HasLevel12(ChartMetadata chart)
     {
+        if (chart.HiddenRatingOverride is { } hidden && IsLevel12(hidden)) return true;
         foreach (var map in chart.Maps)
         {
             if (map.Displayed is { } displayed && IsLevel12(displayed)) return true;
-            if (map.Predicted is { } predicted && IsLevel12(predicted)) return true;
+            if (map.Predicted is { } predicted && IsPredictedLevel12(predicted)) return true;
         }
         return false;
     }
@@ -176,6 +256,7 @@ internal sealed class EuterpeMetadata
         }
 
         CustomChartCount = loaded;
+        CustomFailedCount = failed;
         log?.Invoke($"Euterpe custom charts: loaded={loaded} failed={failed} names={_byNormalizedName.Count}");
     }
 
@@ -222,6 +303,13 @@ internal sealed class EuterpeMetadata
             : null;
         if (meta == null) return null;
 
+        float? hiddenRatingOverride = null;
+        if (meta.TryGetValue("hide_rating_override", out var hiddenRatingValue) &&
+            TryNumber(hiddenRatingValue, out var hiddenRatingNumber))
+        {
+            hiddenRatingOverride = hiddenRatingNumber;
+        }
+
         var chart = new ChartMetadata
         {
             Cid = cid,
@@ -229,6 +317,7 @@ internal sealed class EuterpeMetadata
             NameRomanized = meta.TryGetValue("name_romanized", out var romanized) && romanized is string romanizedText ? romanizedText : string.Empty,
             Author = meta.TryGetValue("author", out var author) && author is string authorText ? authorText : string.Empty,
             Source = kind,
+            HiddenRatingOverride = hiddenRatingOverride,
         };
 
         if (meta.TryGetValue("maps", out var mapsValue) && mapsValue is Dictionary<string, object?> maps)
@@ -260,16 +349,21 @@ internal sealed class EuterpeMetadata
         return chart;
     }
 
-    private void LoadOfficialRatings(string userDataDirectory, Action<string>? log)
+    private static string[] GetOfficialRatingCandidates(string userDataDirectory)
     {
         var euteree = Path.Combine(userDataDirectory, "Euterpe");
-        var candidates = new List<string>
+        return new[]
         {
             Path.Combine(euteree, "roboko-table.json"),
             Path.Combine(euteree, "vanilla-table.json"),
             Path.Combine(euteree, "cache", "roboko-table.json"),
             Path.Combine(euteree, "cache", "vanilla-table.json"),
         };
+    }
+
+    private void LoadOfficialRatings(string userDataDirectory, Action<string>? log)
+    {
+        var candidates = GetOfficialRatingCandidates(userDataDirectory);
 
         string? best = null;
         DateTime bestTime = DateTime.MinValue;

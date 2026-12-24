@@ -1,7 +1,7 @@
 {
   "name": "Level 12 Filter",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": "miaonei",
-  "description": "Adds a Lv.12 filter to song select (configurable hotkey, default Insert, or the top-left Lv.12 button). Includes official and Euterpe charts whose native level is 12, whose Euterpe displayed rating is 12.x, or whose Euterpe predicted rating is 12.x.",
+  "description": "Adds a Lv.12 filter to Muse Dash song select (configurable hotkey, default Insert, or the top-left button). Includes official and Euterpe charts when the native difficulty is 12, the Euterpe displayed or predicted rating is 12.x, or the hidden rating override is 12.x, across all difficulty slots. Predicted ratings are compared at Euterpe's one-decimal display precision. Keeps the filter on until toggled off, preserves the native Random card, restores the active category/search view, refreshes new or edited charts while running, and supports Euterpe jump targets, including multiplayer room jumps.",
   "assembly": "Level12Filter.dll"
 }
